@@ -9,6 +9,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
@@ -23,7 +26,15 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Rodar testes
-        run: pytest -v
+        run: pytest -v --junitxml=relatorio-testes.xml
+
+      - name: Publicar resultado dos testes
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Testes pytest
+          path: relatorio-testes.xml
+          reporter: java-junit
 
   build:
     runs-on: ubuntu-latest
